@@ -1,0 +1,67 @@
+_file_name: Mastery_Progress_Overview_a0e65b.yaml
+cache_timeout: null
+certification_details: null
+certified_by: null
+dataset_uuid: 6012b2ac-11d5-50b0-be49-2f73f91fcfa3
+description: |-
+  One row per learner, competency and course.
+
+  **Limitations**
+
+  - Assessment Snapshot: one square per assessment of the competency in the row's course, from core's per-assessment status: green met, red below rule, grey not attempted. "1 of 2" counts met assessments. Whether 1 of 2 already demonstrates the competency depends on the criteria tree (AND/OR), so the Status can be Demonstrated with assessments left.
+  - Status, First Attempt and Mastery Date are per course: a learner appears once for each course that assesses the competency.
+  - First Attempt is the earliest of the learner's first graded answer (a scored problem submission) on the competency's content in that course, core's first judgement of one of its assessments, and the first course status. Viewing content does not count.
+  - The Status dropdown and the search box from the mockup are replaced by the dashboard's Status filter and the table search.
+  - The table search matches any part of the name, username, email or competency, ignoring case. For the other columns it matches the start of the text.
+  - Competency is the row's own competency. Full Competency Path is its path from the taxonomy root, empty for top-level competencies.
+params:
+  adhoc_filters: []
+  allow_rearrange_columns: true
+  allow_render_html: true
+  annotation_layers: []
+  color_scheme: aspects_default
+  column_config:
+    first_attempt:
+      d3TimeFormat: '%b %-d, %Y'
+    mastery_date:
+      d3TimeFormat: '%b %-d, %Y'
+  extra_form_data: {}
+  groupby:
+  - name
+  - username
+  - email
+  - competency
+  - competency_path_display
+  - course_name
+  - status_display
+  - assessment_snapshot
+  include_search: true
+  metrics:
+  - first_attempt
+  - mastery_date
+  - aggregate: null
+    column: null
+    expressionType: SQL
+    hasCustomLabel: true
+    label: Learner Dashboard
+    optionName: metric_learner_dashboard_link
+    sqlExpression: |-
+      {% raw %}if(empty(any(ifNull(username, ''))), '', any({{ get_multiple_filtered_dashboard_link('individual-learner', [('username', 'FDZVMcK41')], "'&#8599;'") }})){% endraw %}
+  order_by_cols: []
+  order_desc: false
+  page_length: 10
+  query_mode: aggregate
+  row_limit: 500000
+  server_pagination: true
+  server_page_length: 10
+  show_cell_bars: false
+  table_timestamp_format: '%b %-d, %Y'
+  timeseries_limit_metric: status_order
+  viz_type: table
+query_context: null
+slice_name: Mastery Progress Overview
+tags:
+- original
+uuid: a0e65b39-e03f-5b8c-af91-c08f3c456f96
+version: 1.0.0
+viz_type: table
