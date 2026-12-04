@@ -38,15 +38,15 @@ params:
   truncate_metric: true
   viz_type: echarts_timeseries_bar
   xAxisLabelRotation: 45
-  x_axis: competency
+  x_axis: competency_label
   x_axis_sort_series: name
   x_axis_sort_series_ascending: true
   y_axis_format: .0%
-  y_axis_title: '% of learners'
+  y_axis_title: '% of learners enrolled'
   y_axis_title_margin: 40
   y_axis_title_position: Left
 query_context: null
-slice_name: Mastery Status % Breakdown
+slice_name: Mastery Status % Breakdown per Competency
 tags:
 - original
 uuid: 262d1ecb-8bab-5d62-addb-0a728fc0b250

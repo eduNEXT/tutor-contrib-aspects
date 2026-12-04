@@ -265,8 +265,8 @@ position:
     meta:
       chartId: 9001
       height: 60
-      sliceName: Mastery Status Count
-      sliceNameOverride: 1.1 · Mastery Status Count
+      sliceName: Mastery Status Count per Competency
+      sliceNameOverride: 1.1 · Mastery Status Count per Competency
       uuid: 922596da-00fc-5c41-8798-1dc7cd90b283
       width: 6
     parents:
@@ -366,8 +366,8 @@ position:
     meta:
       chartId: 9002
       height: 60
-      sliceName: Mastery Status % Breakdown
-      sliceNameOverride: 1.2 · Mastery Status % Breakdown
+      sliceName: Mastery Status % Breakdown per Competency
+      sliceNameOverride: 1.2 · Mastery Status % Breakdown per Competency
       uuid: 262d1ecb-8bab-5d62-addb-0a728fc0b250
       width: 6
     parents:

@@ -288,6 +288,24 @@ columns:
   type: String
   verbose_name: Competency Status
 - advanced_data_type: null
+  column_name: competency_label
+  datetime_format: null
+  description: The competency name cut to 30 characters, with an ellipsis, for chart axis labels. Filter on competency, not on this column
+  expression: |-
+    if(
+        lengthUTF8(competency) > 30,
+        concat(trimRight(leftUTF8(competency, 29)), '…'),
+        competency
+    )
+  extra: {}
+  filterable: false
+  groupby: true
+  is_active: true
+  is_dttm: false
+  python_date_format: null
+  type: String
+  verbose_name: Competency
+- advanced_data_type: null
   column_name: assessment_snapshot
   datetime_format: null
   description: The competency's assessments in the row's course, one square each (green met, red below rule, grey not attempted), and how many were met

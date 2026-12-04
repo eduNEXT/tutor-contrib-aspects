@@ -39,7 +39,7 @@ params:
   truncate_metric: true
   viz_type: echarts_timeseries_bar
   xAxisLabelRotation: 45
-  x_axis: competency
+  x_axis: competency_label
   x_axis_sort_series: name
   x_axis_sort_series_ascending: true
   y_axis_format: SMART_NUMBER
@@ -47,7 +47,7 @@ params:
   y_axis_title_margin: 40
   y_axis_title_position: Left
 query_context: null
-slice_name: Mastery Status Count
+slice_name: Mastery Status Count per Competency
 tags:
 - original
 uuid: 922596da-00fc-5c41-8798-1dc7cd90b283
