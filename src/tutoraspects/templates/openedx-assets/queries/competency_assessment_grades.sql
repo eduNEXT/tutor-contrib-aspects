@@ -45,7 +45,9 @@ with
         -- enrolled before xAPI collection started has no registered event.
         select org, course_key, actor_id
         from {{ ASPECTS_EVENT_SINK_DATABASE }}.dim_most_recent_course_enrollment
-        where is_active and course_key in (select course_key from criteria)
+        where
+            enrollment_status = 'registered'
+            and course_key in (select course_key from criteria)
     ),
     statuses as (
         select actor_id, criterion_id, status_id, modified
@@ -56,8 +58,8 @@ with
         select
             actor_id,
             subsection_block_id as object_id,
-            grade_writes,
-            best_grade,
+            grade_write_count,
+            highest_grade as best_grade,
             latest_grade,
             first_graded_at
         from {{ DBT_PROFILE_TARGET_DATABASE }}.dim_learner_subsection_grades
@@ -83,7 +85,7 @@ select
     c.rule_value as rule_value,
     concat(a.assessment, ' · ', comp.competency, ' (', c.rule_label, ')') as gradebook_column,
     l.actor_id as actor_id,
-    g.grade_writes > 0 as has_grade,
+    g.grade_write_count > 0 as has_grade,
     if(has_grade, g.best_grade, null) as best_grade,
     if(has_grade, g.latest_grade, null) as latest_grade,
     if(has_grade, g.first_graded_at, null) as first_graded_at,

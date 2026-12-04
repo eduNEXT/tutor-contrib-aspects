@@ -106,7 +106,7 @@ with
             {{ ASPECTS_EVENT_SINK_DATABASE }}.dim_most_recent_course_enrollment
             as enrollment
         inner join competency_courses as cc on cc.course_key = enrollment.course_key
-        where enrollment.is_active
+        where enrollment.enrollment_status = 'registered'
     ),
     statuses as (
         -- Latest status per learner x competency. created is the first status.
