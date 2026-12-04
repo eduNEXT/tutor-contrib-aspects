@@ -14,10 +14,8 @@
 -- The rule (rule_label, rule_value) is the criterion's current effective rule.
 with
     criteria as (
-        select
-            id as criterion_id, tag_id, object_id, course_key, rule_label, rule_value
-        from
-            {{ ASPECTS_EVENT_SINK_DATABASE }}.dim_most_recent_competency_criteria final
+        select id as criterion_id, tag_id, object_id, course_key, rule_label, rule_value
+        from {{ ASPECTS_EVENT_SINK_DATABASE }}.dim_most_recent_competency_criteria final
         where archived = 0
     ),
     competencies as (
@@ -36,9 +34,7 @@ with
     assessments as (
         select block_id as object_id, block_name as assessment
         from {{ DBT_PROFILE_TARGET_DATABASE }}.dim_course_blocks
-        where
-            block_type = 'subsection'
-            and block_id in (select object_id from criteria)
+        where block_type = 'subsection' and block_id in (select object_id from criteria)
     ),
     learners as (
         -- Enrollments come from the event sink, not from xAPI: a learner who
@@ -83,7 +79,9 @@ select
     a.assessment as assessment,
     c.rule_label as rule_label,
     c.rule_value as rule_value,
-    concat(a.assessment, ' · ', comp.competency, ' (', c.rule_label, ')') as gradebook_column,
+    concat(
+        a.assessment, ' · ', comp.competency, ' (', c.rule_label, ')'
+    ) as gradebook_column,
     l.actor_id as actor_id,
     g.grade_write_count > 0 as has_grade,
     if(has_grade, g.best_grade, null) as best_grade,
@@ -117,8 +115,7 @@ from criteria as c
 inner join learners as l on l.course_key = c.course_key
 inner join competencies as comp on comp.tag_id = c.tag_id
 left join assessments as a on a.object_id = c.object_id
-left join
-    statuses as s on s.actor_id = l.actor_id and s.criterion_id = c.criterion_id
+left join statuses as s on s.actor_id = l.actor_id and s.criterion_id = c.criterion_id
 left join grades as g on g.actor_id = l.actor_id and g.object_id = c.object_id
 left join
     course_statuses as cs

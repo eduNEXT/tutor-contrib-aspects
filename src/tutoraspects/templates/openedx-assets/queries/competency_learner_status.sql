@@ -124,8 +124,7 @@ with
     ),
     live_criteria as (
         select id as criterion_id, tag_id, course_key
-        from
-            {{ ASPECTS_EVENT_SINK_DATABASE }}.dim_most_recent_competency_criteria final
+        from {{ ASPECTS_EVENT_SINK_DATABASE }}.dim_most_recent_competency_criteria final
         where archived = 0
     ),
     criteria_counts as (
@@ -143,7 +142,8 @@ with
             countIf(s.status_id = 30) as assessments_met,
             countIf(s.status_id = 10) as assessments_below
         from
-            {{ ASPECTS_EVENT_SINK_DATABASE }}.dim_learner_most_recent_criterion_status as s final
+            {{ ASPECTS_EVENT_SINK_DATABASE }}.dim_learner_most_recent_criterion_status
+            as s final
         inner join live_criteria as c on c.criterion_id = s.criterion_id
         group by s.actor_id, c.tag_id, c.course_key
     ),
