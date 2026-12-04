@@ -183,7 +183,26 @@ offset: 0
 params: null
 schema: '{{ DBT_PROFILE_TARGET_DATABASE }}'
 sql: |
-  {% filter indent(width=2) %}{% include 'openedx-assets/queries/competency_time_to_mastery.sql' %}{% endfilter %}
+  select *
+  from (
+    {% filter indent(width=4) %}{% include 'openedx-assets/queries/competency_time_to_mastery.sql' %}{% endfilter %}
+  )
+  {% raw -%}
+  {#- 2.2 follows the dashboard's Time grain filter, like 2.1: Superset passes the
+      chart's time grain as time_grain. A duration has no time axis, so the grain
+      picks the unit instead: under a day -> hours, day -> days, week -> weeks,
+      month and longer -> months. Days when no grain is set. -#}
+  {%- set grain = (time_grain or 'P1D') | string -%}
+  {%- if grain.startswith('PT') %}
+  where time_unit = 'Hours'
+  {%- elif 'P1W' in grain %}
+  where time_unit = 'Weeks'
+  {%- elif grain in ('P1M', 'P3M', 'P1Y') %}
+  where time_unit = 'Months'
+  {%- else %}
+  where time_unit = 'Days'
+  {%- endif %}
+  {%- endraw %}
 table_name: competency_time_to_mastery
 template_params: {}
 uuid: 0f6dbf75-0b29-5a04-a230-f2b219f95cd4

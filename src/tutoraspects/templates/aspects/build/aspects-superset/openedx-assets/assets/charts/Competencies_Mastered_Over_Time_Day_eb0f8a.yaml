@@ -43,7 +43,7 @@ params:
   y_axis_title_position: Left
   zoomable: true
 query_context: null
-slice_name: Competencies Mastered Over Time (Day)
+slice_name: Competencies Mastered Over Time
 tags:
 - original
 uuid: eb0f8ab3-bc9e-5a24-8e7a-7c8c737fc874

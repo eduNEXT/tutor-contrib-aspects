@@ -11,11 +11,9 @@ description: |-
   - First attempt is the earlier of the learner's first activity on content tagged with the competency in that course and the first status core stored for it.
   - Per course: the same learner and competency appear once for each course where it was demonstrated.
   - Every box uses the Demonstrated colour on purpose: the chart only covers demonstrated competencies.
+  - The unit follows the dashboard's Time grain filter, shared with 2.1: Hour and shorter in hours, Day in days, Week in weeks, Month and longer in months.
 params:
-  adhoc_filters:
-  - clause: WHERE
-    expressionType: SQL
-    sqlExpression: time_unit = 'Days'
+  adhoc_filters: []
   annotation_layers: []
   color_scheme: aspects_competency_demonstrated
   columns:
@@ -31,10 +29,10 @@ params:
   viz_type: box_plot
   whiskerOptions: Min/max (no outliers)
   x_ticks_layout: auto
-  y_axis_title: Time to mastery (days)
+  y_axis_title: Time to mastery (unit set by Time grain)
   y_axis_title_margin: 50
 query_context: null
-slice_name: Time to Mastery (Days)
+slice_name: Time to Mastery
 tags:
 - original
 uuid: c98b9889-a5bd-5b9f-9fc9-84a1569fa132
