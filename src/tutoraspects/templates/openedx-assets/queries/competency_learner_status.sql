@@ -16,6 +16,9 @@
 -- - status_rank orders the statuses by effort: Available (1), Partially
 -- Attempted (2), Not Demonstrated (3), Demonstrated (4).
 -- - first_status_at, mastered_at and first_attempt_at are per course too.
+-- - first_attempt_at is the earliest of the learner's first graded answer on the
+-- competency's content, first criterion judgement and first course status.
+-- Viewing content doesn't count.
 with
     competency_taxonomies as (
         select id as taxonomy_id
@@ -140,7 +143,10 @@ with
             c.tag_id as tag_id,
             c.course_key as course_key,
             countIf(s.status_id = 30) as assessments_met,
-            countIf(s.status_id = 10) as assessments_below
+            countIf(s.status_id = 10) as assessments_below,
+            -- Core only judges a criterion after a graded attempt, so the first
+            -- judgement is an attempt too, even without a problem xAPI statement.
+            min(s.created) as first_judged_at
         from
             {{ ASPECTS_EVENT_SINK_DATABASE }}.dim_learner_most_recent_criterion_status
             as s final
@@ -175,9 +181,12 @@ with
             not in (select actor_id, tag_id from learner_course_competencies)
     ),
     first_activity as (
-        -- First xAPI event, per course, on content tagged with the competency:
-        -- the tagged block itself, or anything inside a tagged section or
-        -- subsection.
+        -- First graded answer, per course, on content tagged with the competency:
+        -- a problem that is itself tagged, or sits inside a tagged section or
+        -- subsection. Only the problem `evaluated` statements count (the learner
+        -- submitted an answer and it was scored). Viewing content does not count,
+        -- and neither do subsection `earned` statements: a forced regrade emits
+        -- those, at 0%, for subsections the learner never attempted.
         select
             events.actor_id as actor_id,
             tagged_content.tag_id as tag_id,
@@ -191,9 +200,10 @@ with
                     course_key,
                     extract(object_id, '/xblock/([^/]+)') as block_id,
                     emission_time
-                from {{ ASPECTS_XAPI_DATABASE }}.xapi_events_all_parsed
+                from {{ ASPECTS_XAPI_DATABASE }}.grading_events
                 where
-                    position(object_id, '/xblock/') > 0
+                    verb_id = 'https://w3id.org/xapi/acrossx/verbs/evaluated'
+                    and position(object_id, '/xblock/') > 0
                     and actor_id in (select actor_id from learner_competencies)
             ) as events
         inner join
@@ -268,12 +278,21 @@ select
     ) as status_rank,
     if(lr.status_id = 0, null, lr.created) as first_status_at,
     if(lr.status_id = 30, lr.modified, null) as mastered_at,
-    multiIf(
-        fa.first_activity_at = toDateTime64(0, 6),
-        first_status_at,
-        first_status_at is null,
-        fa.first_activity_at,
-        least(fa.first_activity_at, first_status_at)
+    -- The earliest of: first graded answer, first criterion judgement, first
+    -- course status. Missing ones come out of the left joins as the epoch.
+    if(
+        empty(
+            arrayFilter(
+                x -> x > toDateTime64(0, 6),
+                [
+                    toDateTime64(fa.first_activity_at, 6),
+                    toDateTime64(lc.first_judged_at, 6),
+                    toDateTime64(ifNull(first_status_at, toDateTime64(0, 6)), 6)
+                ]
+            ) as attempt_candidates
+        ),
+        null,
+        arrayMin(attempt_candidates)
     ) as first_attempt_at,
     dateDiff('second', first_attempt_at, mastered_at) as time_to_mastery_seconds,
     -- Assessment Snapshot: the competency's assessments in this course, and how

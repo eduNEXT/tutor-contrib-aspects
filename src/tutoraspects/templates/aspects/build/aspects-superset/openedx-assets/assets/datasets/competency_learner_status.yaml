@@ -201,7 +201,7 @@ columns:
 - advanced_data_type: null
   column_name: first_attempt_at
   datetime_format: null
-  description: null
+  description: The earliest of the learner's first graded answer (a scored problem submission) on content tagged with the competency in the row's course, core's first judgement of one of its assessments, and the first course status. Page views do not count
   expression: ''
   extra: {}
   filterable: true

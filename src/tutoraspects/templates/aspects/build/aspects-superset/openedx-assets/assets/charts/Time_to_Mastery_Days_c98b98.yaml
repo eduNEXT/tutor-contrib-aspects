@@ -8,7 +8,7 @@ description: |-
 
   **Limitations**
 
-  - First attempt is the earlier of the learner's first activity on content tagged with the competency in that course and the first status core stored for it.
+  - First attempt is the earliest of the learner's first graded answer (a scored problem submission, not a page view) on content tagged with the competency in that course, core's first judgement of one of its assessments, and the first status core stored for it.
   - Per course: the same learner and competency appear once for each course where it was demonstrated.
   - Every box uses the Demonstrated colour on purpose: the chart only covers demonstrated competencies.
   - The unit follows the dashboard's Time grain filter, shared with 2.1: Hour and shorter in hours, Day in days, Week in weeks, Month and longer in months.
