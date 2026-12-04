@@ -327,7 +327,7 @@ main_dttm_col: null
 metrics:
 - currency: null
   d3format: null
-  description: 'Attempted learners; the bar is their share of the enrolled learners. HTML, so the table must render HTML'
+  description: 'Attempted learners, then their share of the enrolled learners, which is also the bar. HTML, so the table must render HTML'
   expression: |-
     concat(
         '<span style="display:none">',
@@ -336,7 +336,9 @@ metrics:
         toString(round(100 * uniqExactIf(actor_id, attempted) / greatest(uniqExact(actor_id), 1), 1)),
         '%, transparent 0)">',
         toString(uniqExactIf(actor_id, attempted)),
-        '</div>'
+        '<span style="color:#8A94A3"> · ',
+        toString(round(100 * uniqExactIf(actor_id, attempted) / greatest(uniqExact(actor_id), 1))),
+        '% of enrolled</span></div>'
     )
   extra: {}
   metric_name: attempted_bar
@@ -345,7 +347,7 @@ metrics:
   warning_text: null
 - currency: null
   d3format: null
-  description: 'Enrolled learners not attempted; the bar is their share of the enrolled learners. HTML, so the table must render HTML'
+  description: 'Enrolled learners not attempted, then their share of the enrolled learners, which is also the bar. HTML, so the table must render HTML'
   expression: |-
     concat(
         '<span style="display:none">',
@@ -354,7 +356,9 @@ metrics:
         toString(round(100 * uniqExactIf(actor_id, not attempted) / greatest(uniqExact(actor_id), 1), 1)),
         '%, transparent 0)">',
         toString(uniqExactIf(actor_id, not attempted)),
-        '</div>'
+        '<span style="color:#8A94A3"> · ',
+        toString(round(100 * uniqExactIf(actor_id, not attempted) / greatest(uniqExact(actor_id), 1))),
+        '% of enrolled</span></div>'
     )
   extra: {}
   metric_name: not_attempted_bar
