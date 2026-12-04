@@ -87,7 +87,9 @@ select
     if(has_grade, g.best_grade, null) as best_grade,
     if(has_grade, g.latest_grade, null) as latest_grade,
     if(has_grade, g.first_graded_at, null) as first_graded_at,
-    if(has_grade, least(floor(g.best_grade * 10) * 10, 100), null) as best_grade_bucket,
+    -- Lower bound of the grade's 10-point bin: 0, 10, ... 90. A perfect grade falls
+    -- in the 90 bin, so every bin is 10 points wide.
+    if(has_grade, least(floor(g.best_grade * 10) * 10, 90), null) as best_grade_bucket,
     multiIf(
         s.status_id = 30,
         'Met',
