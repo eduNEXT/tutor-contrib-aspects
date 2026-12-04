@@ -17,9 +17,9 @@ columns:
   type: String
   verbose_name: Learner
 - advanced_data_type: null
-  column_name: Assessment
+  column_name: Assessment Name
   datetime_format: null
-  description: 'The assessment (subsection) name, HTML-escaped'
+  description: 'The assessment (subsection) name, HTML-escaped. Named so the pivot labels its header row Assessment Name'
   expression: ''
   extra: {}
   filterable: false
@@ -28,11 +28,11 @@ columns:
   is_dttm: false
   python_date_format: null
   type: String
-  verbose_name: Assessment
+  verbose_name: Assessment Name
 - advanced_data_type: null
-  column_name: Criterion
+  column_name: Competency · Rule
   datetime_format: null
-  description: 'Column header: the competency as a chip and the mastery rule under it. HTML'
+  description: 'Column header: the competency as a chip and the mastery rule under it. HTML. Not named Competency: Superset compares column names without case, and the dataset already has competency'
   expression: ''
   extra: {}
   filterable: false
@@ -41,7 +41,7 @@ columns:
   is_dttm: false
   python_date_format: null
   type: String
-  verbose_name: Criterion
+  verbose_name: Competency · Rule
 - advanced_data_type: null
   column_name: org
   datetime_format: null
@@ -94,6 +94,19 @@ columns:
   python_date_format: null
   type: String
   verbose_name: Competency
+- advanced_data_type: null
+  column_name: assessment
+  datetime_format: null
+  description: 'The assessment (subsection) name, unescaped: the cross-filter from 3.2 filters on it'
+  expression: ''
+  extra: {}
+  filterable: true
+  groupby: true
+  is_active: true
+  is_dttm: false
+  python_date_format: null
+  type: String
+  verbose_name: Assessment
 - advanced_data_type: null
   column_name: status
   datetime_format: null
@@ -269,7 +282,8 @@ sql: |
   {%- set courses = filter_values('course_name') -%}
   {%- set competencies = filter_values('competency') -%}
   {%- set statuses = filter_values('status') -%}
-  {%- if courses | length == 1 or competencies | length == 1 %}
+  {%- set assessments = filter_values('assessment') -%}
+  {%- if courses | length == 1 or competencies | length == 1 or assessments | length == 1 %}
   {%- endraw %}
   select
       org,
@@ -281,6 +295,7 @@ sql: |
       username,
       email,
       actor_id,
+      assessment,
       gradebook_column,
       criterion_status,
       best_grade,
@@ -290,14 +305,14 @@ sql: |
           encodeXMLComponent(if(empty(ifNull(name, '')), username, name)),
           '</span>'
       ) as Learner,
-      encodeXMLComponent(assessment) as Assessment,
+      encodeXMLComponent(assessment) as `Assessment Name`,
       concat(
           '<span style="display:inline-block;padding:0 7px;line-height:18px;border:1px solid #CBD2DB;border-radius:4px;background:#F3F5F8;font-weight:400;white-space:nowrap">',
           encodeXMLComponent(competency),
           '</span><br><span style="display:inline-block;margin-top:4px;color:#1F6FA8;text-decoration:underline;font-weight:400;white-space:nowrap">Rule: ',
           rule_label,
           '</span>'
-      ) as Criterion
+      ) as `Competency · Rule`
   from (
     {% filter indent(width=4) %}{% include 'openedx-assets/queries/competency_assessment_grades.sql' %}{% endfilter %}
   )
@@ -309,20 +324,21 @@ sql: |
       {% if courses %}arrayJoin(array{{ courses | where_in }}){% else %}''{% endif %} as course_name,
       {% if competencies %}arrayJoin(array{{ competencies | where_in }}){% else %}''{% endif %} as competency,
       {% if statuses %}arrayJoin(array{{ statuses | where_in }}){% else %}''{% endif %} as status,
-      'Select one course or one competency to see the gradebook' as name,
+      'The gradebook only renders if a course, competency or assessment filter has been applied' as name,
       '' as username,
       '' as email,
       '' as actor_id,
+      {% if assessments %}arrayJoin(array{{ assessments | where_in }}){% else %}''{% endif %} as assessment,
       '' as gradebook_column,
       'Notice' as criterion_status,
       cast(null, 'Nullable(Float64)') as best_grade,
       cast(null, 'Nullable(Float64)') as rule_value,
       concat(
           '<span style="color:#1F6FA8;font-weight:700">&#9432;</span> ',
-          '<span style="font-weight:400">Select one course or one competency in the dashboard filters to see the gradebook.</span>'
+          '<span style="font-weight:400">The gradebook only renders if a course, competency or assessment filter has been applied: pick one course or one competency in the filters panel, or click an assessment in 3.2.</span>'
       ) as Learner,
-      '' as Assessment,
-      '' as Criterion
+      '' as `Assessment Name`,
+      '' as `Competency · Rule`
   {%- endif %}
   {%- endraw %}
 table_name: competency_gradebook

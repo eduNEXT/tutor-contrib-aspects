@@ -21,8 +21,15 @@ css: |-
     padding: 0;
     border: 0;
   }
-  /* Column attribute names ("Assessment", "Criterion"): shrink their column away. */
-  table.pvtTable:has(span[style*="#1F6FA8"]) thead tr:not(:last-child) th.pvtAxisLabel,
+  /* Labels of the two header rows ("Assessment Name", "Competency · Rule"), shown in the
+     corner as in the PM's mock, so users can tell which row is which. */
+  table.pvtTable:has(span[style*="#1F6FA8"]) thead tr:not(:first-child):not(:last-child) th.pvtAxisLabel {
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    padding: 4px 8px;
+  }
   table.pvtTable:has(span[style*="#1F6FA8"]) thead th.pvtTotalLabel {
     font-size: 0;
     padding: 0;

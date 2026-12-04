@@ -4,7 +4,7 @@ certification_details: null
 certified_by: null
 dataset_uuid: 9532cfbe-f98e-4211-a567-87cc73d27945
 description: |-
-  Best attempt score for each competency-aligned assessment. Available when the dashboard is filtered to a single course or competency.
+  Best attempt score for each competency-aligned assessment. Available when the dashboard is filtered to a single course or competency, or cross-filtered to one assessment from 3.2.
 
   **How it is computed**
 
@@ -30,8 +30,8 @@ params:
   date_format: smart_date
   extra_form_data: {}
   groupbyColumns:
-  - Assessment
-  - Criterion
+  - Assessment Name
+  - Competency · Rule
   groupbyRows:
   - Learner
   metrics:
