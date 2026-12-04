@@ -306,6 +306,28 @@ columns:
   type: String
   verbose_name: Competency
 - advanced_data_type: null
+  column_name: competency_path_display
+  datetime_format: null
+  description: The competency's full path from the taxonomy root, in small grey text, as HTML for tables. Empty for top-level competencies, whose path is the competency itself. Superset's HTML sanitizer drops details/summary, so it can't be collapsible
+  expression: |-
+    if(
+        competency_path = competency,
+        '',
+        concat(
+            '<span style="color:#5B6676;font-size:12px">',
+            encodeXMLComponent(competency_path),
+            '</span>'
+        )
+    )
+  extra: {}
+  filterable: false
+  groupby: true
+  is_active: true
+  is_dttm: false
+  python_date_format: null
+  type: String
+  verbose_name: Full Competency Path
+- advanced_data_type: null
   column_name: assessment_snapshot
   datetime_format: null
   description: The competency's assessments in the row's course, one square each (green met, red below rule, grey not attempted), and how many were met
@@ -487,7 +509,29 @@ offset: 0
 params: null
 schema: '{{ DBT_PROFILE_TARGET_DATABASE }}'
 sql: |
-  {% filter indent(width=2) %}{% include 'openedx-assets/queries/competency_learner_status.sql' %}{% endfilter %}
+  select *
+  from (
+    {% filter indent(width=4) %}{% include 'openedx-assets/queries/competency_learner_status.sql' %}{% endfilter %}
+  )
+  where 1 = 1
+  {% raw -%}
+  {#- The table search (4.1) sends `col ILIKE 'text%'`, which only matches the start
+      of the text. For the learner columns, take those filters out of the outer query
+      and match the text anywhere, case-insensitively. Cross-filters on the same
+      columns (IN, ==) are applied here too, because remove_filter drops them all.
+      where_in quotes the values, so the search text can't break out of the string. -#}
+  {%- for col in ['name', 'username', 'email'] %}
+  {%- for f in get_filters(col, remove_filter=True) %}
+  {%- if f.get('op') in ('ILIKE', 'LIKE') %}
+  and positionCaseInsensitiveUTF8(ifNull({{ col }}, ''), {{ [f.get('val') | replace('%', '')] | where_in }}) > 0
+  {%- elif f.get('op') == 'IN' %}
+  and {{ col }} in {{ f.get('val') | where_in }}
+  {%- elif f.get('op') == '==' %}
+  and {{ col }} in {{ [f.get('val')] | where_in }}
+  {%- endif %}
+  {%- endfor %}
+  {%- endfor %}
+  {%- endraw %}
 table_name: competency_learner_status
 template_params: {}
 uuid: 6012b2ac-11d5-50b0-be49-2f73f91fcfa3
