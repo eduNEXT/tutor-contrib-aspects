@@ -26,12 +26,13 @@ params:
   - competency
   metrics:
   - time_to_mastery
-  number_format: ',.1f'
+  number_format: ',.2~f'
   row_limit: 10000
   viz_type: box_plot
   whiskerOptions: Min/max (no outliers)
   x_ticks_layout: auto
   y_axis_title: Time to mastery (days)
+  y_axis_title_margin: 50
 query_context: null
 slice_name: Time to Mastery (Days)
 tags:
