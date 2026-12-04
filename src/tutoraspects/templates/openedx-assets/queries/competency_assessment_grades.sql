@@ -6,8 +6,12 @@
 -- - criterion_status comes from openedx-core (criterion status sink): Met when core
 -- judged a grade of the learner's against the criterion's rule and it passed,
 -- Below rule when it judged and it failed. Not judged when the learner has a grade
--- but core has no status (a grade written before the criterion existed), Not
--- attempted when there is neither.
+-- above 0 but core has no status (a grade written before the criterion existed, or
+-- a subsection with no graded points), Not attempted otherwise.
+-- A 0 grade with no core status counts as no grade: a forced regrade
+-- (compute_grades, an enrollment track change) saves, and emits as xAPI, a 0 grade
+-- for every subsection the learner never attempted, while core judges every real
+-- attempt, a score of 0 included (Below rule).
 -- Core only raises a status, so Met stays even if the grade drops later.
 -- - best_grade / latest_grade come from the xAPI subsection grade statements: the
 -- highest and the current grade. Null when the learner has no grade.
@@ -83,7 +87,7 @@ select
         a.assessment, ' · ', comp.competency, ' (', c.rule_label, ')'
     ) as gradebook_column,
     l.actor_id as actor_id,
-    g.grade_write_count > 0 as has_grade,
+    g.grade_write_count > 0 and (s.status_id != 0 or g.best_grade > 0) as has_grade,
     if(has_grade, g.best_grade, null) as best_grade,
     if(has_grade, g.latest_grade, null) as latest_grade,
     if(has_grade, g.first_graded_at, null) as first_graded_at,

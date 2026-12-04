@@ -236,7 +236,7 @@ main_dttm_col: null
 metrics:
 - currency: null
   d3format: null
-  description: 'Best grade and core''s judgement of it: Met, Below rule, Not judged (a grade but no status), or No score. HTML, so the pivot must render HTML'
+  description: 'Best grade and core''s judgement of it: Met, Below rule, Not judged (a grade above 0 but no status), or No score (no grade, or a 0 grade core never judged). HTML, so the pivot must render HTML'
   expression: |-
     multiIf(
         any(criterion_status) = 'Notice',

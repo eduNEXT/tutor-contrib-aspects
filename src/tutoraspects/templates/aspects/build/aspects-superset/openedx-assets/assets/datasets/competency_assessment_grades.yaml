@@ -240,7 +240,7 @@ columns:
 - advanced_data_type: null
   column_name: has_grade
   datetime_format: null
-  description: null
+  description: 'The learner has an xAPI subsection grade that core judged, or one above 0. A 0 grade without a core status is a forced regrade of an unattempted subsection, so it counts as no grade'
   expression: ''
   extra: {}
   filterable: true

@@ -11,7 +11,8 @@ description: |-
   - One column per assessment, split by the competencies it assesses, each with the criterion's mastery rule.
   - The score is the learner's best subsection grade, from the xAPI subsection grade statements.
   - Met / Below rule is openedx-core's judgement (the criterion status sink). Core judged the grade the learner had at grading time and only raises a status, so a later lower grade keeps Met.
-  - Not judged: the learner has a grade but core has no status, e.g. a grade from before the criterion existed. No score: no grade and no status.
+  - Not judged: the learner has a grade above 0 but core has no status, e.g. a grade from before the criterion existed, or a subsection with no graded points. No score: no grade and no status.
+  - A 0% grade with no status shows as No score: a forced regrade saves a 0 grade for subsections the learner never attempted, while core judges every real attempt, a 0 included (Below rule).
 
   **Limitations**
 
