@@ -4,17 +4,14 @@ certification_details: null
 certified_by: null
 dataset_uuid: 9532cfbe-f98e-4211-a567-87cc73d27945
 description: |-
-  Best attempt score for each competency-aligned assessment. Available when the dashboard is filtered to a single course or competency, or cross-filtered to one assessment from Assessment Engagement.
+  Each learner's best grade on each competency assessment, and whether it met the mastery rule. Shown when the dashboard is filtered to one course or one competency, or when an assessment is clicked in Assessment Engagement.
 
-  **How it is computed**
+  **Layout**
 
-  - One column per assessment, split by the competencies it assesses, each with the criterion's mastery rule.
-  - The score is the learner's best subsection grade, from the xAPI subsection grade statements.
-  - Met / Below rule is openedx-core's judgement (the criterion status sink). Core judged the grade the learner had at grading time and only raises a status, so a later lower grade keeps Met.
-  - Not judged: the learner has a grade above 0 but core has no status, e.g. a grade from before the criterion existed, or a subsection with no graded points. No score: no grade and no status.
-  - A 0% grade with no status shows as No score: a forced regrade saves a 0 grade for subsections the learner never attempted, while core judges every real attempt, a 0 included (Below rule).
+  - One row per learner, with a link to their Individual Learner dashboard.
+  - One column per assessment. An assessment that assesses several competencies has one column per competency, each with its mastery rule.
 
-  **Limitations**
+  **Cells**
 
   - The percentage is the learner's best grade on the assessment.
   - **Met**: the grade met the mastery rule.

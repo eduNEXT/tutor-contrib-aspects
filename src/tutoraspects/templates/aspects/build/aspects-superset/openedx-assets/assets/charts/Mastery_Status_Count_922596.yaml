@@ -4,12 +4,21 @@ certification_details: null
 certified_by: null
 dataset_uuid: 6012b2ac-11d5-50b0-be49-2f73f91fcfa3
 description: |-
-  Learners by mastery status.
+  How many learners are at each mastery status, for each competency. Each bar is one competency, split by status.
 
-  **Limitations**
+  **Statuses**
 
-  - Counted per course: a learner who demonstrated a competency in one course and not in another counts once in each of those statuses, so a bar can add up to more learners than the competency has.
-  - A learner with a status for a competency but no enrollment in a course that assesses it counts with their overall competency status, which is never Not Demonstrated.
+  - **Available**: the learner is enrolled in a course that assesses the competency, but has no graded work on its assessments yet.
+  - **Partially Attempted**: the learner has graded work on some of the competency's assessments, and the outcome is not decided yet.
+  - **Not Demonstrated**: the learner's graded work so far does not meet the competency's requirements in the course, for example a required assessment scored below its mastery rule. A later attempt that meets the rule can still change this.
+  - **Demonstrated**: the learner met the competency's requirements in the course. A Demonstrated status is never taken away, even if a later grade is lower.
+
+  **How it is counted**
+
+  - Statuses are calculated per course. A learner with different statuses in two courses that assess the same competency counts once in each of those statuses, so a bar can add up to more learners than took the competency.
+  - Learners currently enrolled in a course that assesses the competency are counted, plus any learner who already has a status for it.
+  - A parent competency is demonstrated when the learner demonstrates its own assessments, or all of its sub-competencies.
+  - The Organization, Competency, Course and Status filters apply.
 params:
   adhoc_filters: []
   annotation_layers: []

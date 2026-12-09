@@ -4,12 +4,14 @@ certification_details: null
 certified_by: null
 dataset_uuid: 6012b2ac-11d5-50b0-be49-2f73f91fcfa3
 description: |-
-  Cumulative count of competencies demonstrated.
+  The running total of competencies demonstrated by learners, by the date each one was demonstrated.
 
-  **Limitations**
+  **How it is calculated**
 
-  - Counted per course: a competency a learner demonstrated in two courses counts twice.
-  - The mastery date is the last change of the course status. Core only raises statuses today, so for Demonstrated it is the date the status was reached.
+  - Each point adds the competencies demonstrated in that period to the total so far. The Time grain filter sets the period: day, week, month, and so on.
+  - One learner demonstrating one competency in one course adds 1. The same learner demonstrating the same competency in a second course adds another 1.
+  - The date is when the learner reached Demonstrated.
+  - The Organization, Competency, Course and Status filters apply. Drag across the chart to zoom into a period.
 params:
   adhoc_filters:
   - clause: WHERE

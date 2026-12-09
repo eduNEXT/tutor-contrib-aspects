@@ -4,6 +4,13 @@ _roles:
 certification_details: null
 certified_by: null
 css: |-
+  /* Chart descriptions: Superset takes the open description's height out of the
+     chart's, so a description taller than the chart leaves it no room and runs
+     over the title. Cap it and let it scroll. */
+  .slice_description {
+    max-height: 160px;
+    overflow-y: auto;
+  }
   /* Competency Assessment Gradebook (pivot table). Found by the colour
      (#1F6FA8) of its rule links, or of the info mark in its "select a filter"
      message: the chart's id on the page differs between installs. */

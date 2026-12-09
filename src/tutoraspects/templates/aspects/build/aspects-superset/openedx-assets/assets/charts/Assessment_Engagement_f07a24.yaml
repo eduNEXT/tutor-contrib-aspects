@@ -4,19 +4,24 @@ certification_details: null
 certified_by: null
 dataset_uuid: 8346d89e-1bf5-4d02-92cb-7ff89a80d296
 description: |-
-  If an assessment assesses multiple competencies, this table shows one row per competency.
+  How many enrolled learners attempted each competency assessment, and how well they did. An assessment that assesses several competencies has one row per competency.
 
-  **How it is computed**
+  **Columns**
 
-  - Mastery Rule is the criterion's current effective rule (its own override, else its rule profile's).
-  - Attempted: enrolled learners that core judged on the criterion, or that have a grade on the assessment. Not Attempted: the other enrolled learners.
-  - The bars behind the learner counts are each count's share of the enrolled learners.
-  - Avg. Best Attempt Grade averages the attempted learners' best grades. The fill is the average and the dark tick is the rule: below the rule the fill turns red, the number bold, and "· below rule" follows it.
+  - **Assessment**: the graded subsection (for example, a quiz or an exam) that assesses the competency.
+  - **Course Name**: the course the assessment belongs to.
+  - **Competency**: the competency the assessment assesses.
+  - **Mastery Rule**: the grade a learner needs on this assessment to meet it for this competency, for example "80% or higher". It is the rule set on the assessment, or otherwise the default rule of its rule profile.
+  - **N Learners Attempted**: currently enrolled learners with a graded attempt on the assessment. The grey text and the bar show them as a share of the learners enrolled in the course.
+  - **N Learners Not Attempted**: the other enrolled learners, also as a share of the enrolled learners.
+  - **Avg. Best Attempt Grade**: the average of the attempted learners' best grades. The fill shows the average and the dark tick shows the mastery rule. When the average is below the rule, the cell turns red and reads "below rule". A dash means no learner has attempted the assessment yet.
+  - **Course Dashboard**: opens the Course Dashboard for the course.
 
-  **Limitations**
+  **Notes**
 
-  - The Type column (quiz, exam, ...) is `<missing data>`: the subsection's assignment type is not in Aspects' course blocks.
-  - No links on Course or Mastery Rule: clicking a value cross-filters, as elsewhere in Aspects.
+  - A 0% the platform records automatically for an assessment the learner never opened counts as not attempted.
+  - Click an assessment to filter Assessment Grade Distribution and Competency Assessment Gradebook to it.
+  - Rows are sorted by the number of learners who attempted, highest first.
 params:
   adhoc_filters: []
   allow_rearrange_columns: true
