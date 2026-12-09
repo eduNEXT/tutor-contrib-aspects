@@ -28,6 +28,7 @@ CREATE DATABASE IF NOT EXISTS {{ RALPH_DATABASE }} {{ ON_CLUSTER }};
 CREATE DATABASE IF NOT EXISTS {{ ASPECTS_EVENT_SINK_DATABASE }} {{ ON_CLUSTER }};
 CREATE DATABASE IF NOT EXISTS {{ ASPECTS_VECTOR_DATABASE }} {{ ON_CLUSTER }};
 CREATE DATABASE IF NOT EXISTS {{ DBT_PROFILE_TARGET_DATABASE }} {{ ON_CLUSTER }};
+CREATE DATABASE IF NOT EXISTS {{ ASPECTS_PLATFORM_DATABASE }} {{ ON_CLUSTER }};
 
 -- Create various non-admin users reporting users
 CREATE USER IF NOT EXISTS {{ ASPECTS_CLICKHOUSE_LRS_USER }} {{ ON_CLUSTER }} IDENTIFIED WITH sha256_password BY '{{ ASPECTS_CLICKHOUSE_LRS_PASSWORD }}';
@@ -84,6 +85,20 @@ WHERE database = '{{ ASPECTS_EVENT_SINK_DATABASE }}'
 {% for model in EVENT_SINK_PII_MODELS %}
 TRUNCATE TABLE IF EXISTS {{ ASPECTS_EVENT_SINK_DATABASE }}.{{ model }} {{ ON_CLUSTER }};
 {% endfor %}
+{% endif %}
+
+{%- if ASPECTS_ENABLE_PLATFORM_REPLICATION %}
+-- Platform replication: the connector's user. The database (above) and the
+-- table copies (Aspects migrations) always exist; this setting only turns the
+-- connector on.
+CREATE USER IF NOT EXISTS {{ ASPECTS_CLICKHOUSE_REPLICATION_USER }} {{ ON_CLUSTER }} IDENTIFIED WITH sha256_password BY '{{ ASPECTS_CLICKHOUSE_REPLICATION_PASSWORD }}';
+ALTER USER {{ ASPECTS_CLICKHOUSE_REPLICATION_USER }} {{ ON_CLUSTER }} IDENTIFIED WITH sha256_password BY '{{ ASPECTS_CLICKHOUSE_REPLICATION_PASSWORD }}';
+-- CREATE TABLE is for the offset and schema history tables the connector
+-- creates. CREATE VIEW, DROP VIEW and DROP TABLE are for its show_replica_status
+-- view: ClickHouse runs CREATE OR REPLACE VIEW through a temporary table that it
+-- drops. CREATE DATABASE, scoped to this database, is for the CREATE DATABASE IF
+-- NOT EXISTS the connector runs at startup.
+GRANT {{ ON_CLUSTER }} CREATE DATABASE, CREATE TABLE, CREATE VIEW, DROP VIEW, DROP TABLE, SELECT, INSERT ON {{ ASPECTS_PLATFORM_DATABASE }}.* TO '{{ ASPECTS_CLICKHOUSE_REPLICATION_USER }}';
 {% endif %}
 
 -- Patch from clickhouse-extra-sql follows...

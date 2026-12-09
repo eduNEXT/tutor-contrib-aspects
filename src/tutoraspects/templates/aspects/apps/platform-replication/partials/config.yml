@@ -1,0 +1,97 @@
+{#- Included in the platform-replication service of the docker-compose patch:
+    files in "partials" folders are not rendered to the Tutor environment. -#}
+{%- set clickhouse_jdbc_params = "ssl=true" if CLICKHOUSE_SECURE_CONNECTION else "" -%}
+{%- set platform_jdbc_url = "jdbc:clickhouse://" ~ CLICKHOUSE_URL ~ "/" ~ ASPECTS_PLATFORM_DATABASE ~ ("?" ~ clickhouse_jdbc_params if clickhouse_jdbc_params else "") -%}
+# Altinity Sink Connector, lightweight mode (no Kafka): reads the MySQL binary
+# log and writes copies of the selected platform tables to ClickHouse.
+name: "aspects-platform-replication"
+topic.prefix: "aspects-platform-replication"
+connector.class: "io.debezium.connector.mysql.MySqlConnector"
+
+# MySQL source
+database.hostname: "{{ MYSQL_HOST }}"
+database.port: "{{ MYSQL_PORT }}"
+database.user: "{{ ASPECTS_MYSQL_REPLICATION_USERNAME }}"
+database.password: "{{ ASPECTS_MYSQL_REPLICATION_PASSWORD }}"
+# Replication client id; must not be used by any other replica of this MySQL
+# server.
+database.server.id: "5400"
+database.allowPublicKeyRetrieval: "true"
+database.ssl.mode: "disabled"
+database.connectionTimeZone: "UTC"
+database.include.list: "{{ OPENEDX_MYSQL_DATABASE }}"
+table.include.list: "{{ OPENEDX_MYSQL_DATABASE }}.student_courseenrollment,{{ OPENEDX_MYSQL_DATABASE }}.auth_user"
+# Applies to every captured table: all enrollment columns, only id and
+# username from auth_user, so no password hashes or other personal data are
+# copied.
+column.include.list: "{{ OPENEDX_MYSQL_DATABASE }}\\.student_courseenrollment\\..*,{{ OPENEDX_MYSQL_DATABASE }}\\.auth_user\\.(id|username)"
+# No change event when only filtered-out columns change (e.g. auth_user.last_login
+# on every login), so a copy only gets a row when a replicated column changes.
+skip.messages.without.change: "true"
+
+# Snapshot of the existing rows, then the binary log. when_needed also takes a
+# new snapshot by itself when the saved binary log position no longer exists
+# (logs purged or expired while the connector was down). No table locks: the
+# connector user has no RELOAD or LOCK TABLES grants. A new snapshot only
+# rewrites the rows MySQL still has: a row deleted while the logs were missing
+# stays in the copy.
+snapshot.mode: "when_needed"
+snapshot.locking.mode: "none"
+
+# ClickHouse target
+clickhouse.server.url: "{{ CLICKHOUSE_HOST }}"
+clickhouse.server.port: "{{ CLICKHOUSE_INTERNAL_HTTP_PORT }}"
+clickhouse.server.user: "{{ ASPECTS_CLICKHOUSE_REPLICATION_USER }}"
+clickhouse.server.password: "{{ ASPECTS_CLICKHOUSE_REPLICATION_PASSWORD }}"
+clickhouse.database.override.map: "{{ OPENEDX_MYSQL_DATABASE }}:{{ ASPECTS_PLATFORM_DATABASE }}"
+clickhouse.datetime.timezone: "UTC"
+{%- if clickhouse_jdbc_params %}
+clickhouse.jdbc.params: "{{ clickhouse_jdbc_params }}"
+{%- endif %}
+# One direct connection per writer instead of the connector's shared pools:
+# after a ClickHouse restart the connector drops its pool for this database and
+# falls back to a pool bound to "system", where its unqualified INSERTs fail.
+connection.pool.disable: "true"
+# One writer thread: batches reach ClickHouse one after another, in the order the
+# changes were read, never two at the same time.
+single.threaded: "true"
+
+# The copy tables are created by an Aspects migration, so the
+# connector neither creates tables nor replays DDL.
+auto.create.tables: "false"
+auto.create.tables.replicated: "false"
+enable.snapshot.ddl: "false"
+disable.ddl: "true"
+disable.drop.truncate: "true"
+
+# Binary log position, stored in ClickHouse so the connector resumes where it
+# stopped. replica_source_info and replicate_schema_history are the table names
+# Altinity uses by default. Both are plain local tables: on a cluster they exist
+# only on the node the connector writes to, unlike the replicated copy tables.
+# If the copies are emptied or recreated, drop these two tables as well: the
+# connector then takes a new snapshot instead of resuming where it stopped.
+offset.flush.interval.ms: 5000
+offset.storage: "io.debezium.storage.jdbc.offset.JdbcOffsetBackingStore"
+offset.storage.jdbc.url: "{{ platform_jdbc_url }}"
+offset.storage.jdbc.user: "{{ ASPECTS_CLICKHOUSE_REPLICATION_USER }}"
+offset.storage.jdbc.password: "{{ ASPECTS_CLICKHOUSE_REPLICATION_PASSWORD }}"
+offset.storage.jdbc.table.name: "{{ ASPECTS_PLATFORM_DATABASE }}.replica_source_info"
+offset.storage.jdbc.table.ddl: "CREATE TABLE if not exists %s (`id` String, `offset_key` String, `offset_val` String, `record_insert_ts` DateTime, `record_insert_seq` UInt64, `_version` UInt64 MATERIALIZED toUnixTimestamp64Nano(now64(9))) ENGINE = ReplacingMergeTree(_version) ORDER BY offset_key SETTINGS index_granularity = 8192"
+# The offset table is a ReplacingMergeTree read with FINAL, so old offsets are
+# never deleted; this is the no-op statement from Altinity's sample config.
+offset.storage.jdbc.table.delete: "select * from %s"
+offset.storage.jdbc.table.select: "SELECT id, offset_key, offset_val FROM %s FINAL ORDER BY record_insert_ts, record_insert_seq"
+
+# Schema history of the captured tables, also in ClickHouse.
+schema.history.internal: "io.debezium.storage.jdbc.history.JdbcSchemaHistory"
+schema.history.internal.jdbc.url: "{{ platform_jdbc_url }}"
+schema.history.internal.jdbc.user: "{{ ASPECTS_CLICKHOUSE_REPLICATION_USER }}"
+schema.history.internal.jdbc.password: "{{ ASPECTS_CLICKHOUSE_REPLICATION_PASSWORD }}"
+schema.history.internal.jdbc.table.name: "{{ ASPECTS_PLATFORM_DATABASE }}.replicate_schema_history"
+schema.history.internal.jdbc.table.ddl: "CREATE TABLE if not exists %s (`id` VARCHAR(36) NOT NULL, `history_data` VARCHAR(65000), `history_data_seq` INTEGER, `record_insert_ts` TIMESTAMP NOT NULL, `record_insert_seq` INTEGER NOT NULL) ENGINE=ReplacingMergeTree(record_insert_seq) order by id"
+schema.history.internal.store.only.captured.tables.ddl: "true"
+
+# Retries while MySQL or ClickHouse are unavailable: the connector restarts its
+# engine every 10 seconds and gives up after this many failures in a row, so the
+# limit is set high enough to never be reached.
+errors.max.retries: 2147483647

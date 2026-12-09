@@ -41,6 +41,10 @@ hooks.Filters.CONFIG_DEFAULTS.add_items(
         # and cache our own image layers in Github for test performance reasons.
         ("DOCKER_IMAGE_ASPECTS", "edunext/aspects:{{ ASPECTS_VERSION }}"),
         ("DOCKER_IMAGE_CLICKHOUSE", "clickhouse/clickhouse-server:25.8"),
+        (
+            "DOCKER_IMAGE_PLATFORM_REPLICATION",
+            "altinity/clickhouse-sink-connector:2.11.0-lt",
+        ),
         ("DOCKER_IMAGE_RALPH", "fundocker/ralph:5.0.1"),
         ("DOCKER_IMAGE_SUPERSET", "edunext/aspects-superset:{{ ASPECTS_VERSION }}"),
         ("DOCKER_IMAGE_VECTOR", "timberio/vector:0.54.0-alpine"),
@@ -201,6 +205,13 @@ hooks.Filters.CONFIG_DEFAULTS.add_items(
         # ClickHouse event sink settings
         ("ASPECTS_EVENT_SINK_DATABASE", "event_sink"),
         ("ASPECTS_EVENT_SINK_CLICKHOUSE_TIMEOUT_SECS", 5),
+        # Platform replication settings (proof of concept). When on, Altinity
+        # Sink Connector reads the MySQL binary log and keeps copies of a few
+        # platform tables in ASPECTS_PLATFORM_DATABASE. The database and the
+        # copies always exist; the setting only turns the connector on. The
+        # connector runs in tutor local and tutor dev only, not on Kubernetes.
+        ("ASPECTS_ENABLE_PLATFORM_REPLICATION", False),
+        ("ASPECTS_PLATFORM_DATABASE", "platform"),
         # Vector settings
         ("ASPECTS_DOCKER_HOST_SOCK_PATH", "/var/run/docker.sock"),
         ("ASPECTS_VECTOR_STORE_TRACKING_LOGS", False),
@@ -483,6 +494,13 @@ hooks.Filters.CONFIG_UNIQUE.add_items(
         # CMS user is used by CMS to insert into event sink tables
         ("ASPECTS_CLICKHOUSE_CMS_USER", "ch_cms"),
         ("ASPECTS_CLICKHOUSE_CMS_PASSWORD", "{{ 24|random_string }}"),
+        # Replication user is used by Altinity Sink Connector to write the
+        # platform table copies
+        ("ASPECTS_CLICKHOUSE_REPLICATION_USER", "ch_replication"),
+        ("ASPECTS_CLICKHOUSE_REPLICATION_PASSWORD", "{{ 24|random_string }}"),
+        # MySQL user Altinity Sink Connector uses to read the binary log
+        ("ASPECTS_MYSQL_REPLICATION_USERNAME", "aspects_replication"),
+        ("ASPECTS_MYSQL_REPLICATION_PASSWORD", "{{ 24|random_string }}"),
         ######################
         # ClickHouse Settings
         ("CLICKHOUSE_ADMIN_USER", "ch_admin"),

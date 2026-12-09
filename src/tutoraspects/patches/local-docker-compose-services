@@ -127,6 +127,23 @@ aspects-consumer:
     {% if RUN_REDIS %}- redis{% endif %}
 {% endif %}
 
+{%- if ASPECTS_ENABLE_PLATFORM_REPLICATION %}
+platform-replication:
+  image: {{ DOCKER_IMAGE_PLATFORM_REPLICATION }}
+  # The connector configuration is passed in an environment variable and
+  # written to a file at startup, so no file is rendered to the Tutor
+  # environment when replication is off. "$" is doubled so docker compose
+  # does not expand it in a password or other value.
+  environment:
+    PLATFORM_REPLICATION_CONFIG: |
+      {% filter indent(6)|replace("$", "$$") %}{% include "aspects/apps/platform-replication/partials/config.yml" %}{% endfilter %}
+  entrypoint: ["sh", "-c", "printf '%s\\n' \"$$PLATFORM_REPLICATION_CONFIG\" > /tmp/config.yml && exec java -jar /app.jar /tmp/config.yml com.altinity.clickhouse.debezium.embedded.ClickHouseDebeziumEmbeddedApplication"]
+  restart: unless-stopped
+  {% if RUN_MYSQL or RUN_CLICKHOUSE %}depends_on:
+    {% if RUN_MYSQL %}- mysql{% endif %}
+    {% if RUN_CLICKHOUSE %}- clickhouse{% endif %}{% endif %}
+{% endif %}
+
 {% if RUN_ASPECTS_DOCS %}
 aspects-docs:
   user: root
