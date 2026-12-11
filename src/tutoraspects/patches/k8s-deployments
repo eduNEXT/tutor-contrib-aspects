@@ -724,6 +724,8 @@ spec:
             value: {{ASPECTS_EVENT_SINK_DATABASE}}
           - name: ASPECTS_XAPI_DATABASE
             value: {{ASPECTS_XAPI_DATABASE}}
+          - name: ASPECTS_PLATFORM_DATABASE
+            value: {{ASPECTS_PLATFORM_DATABASE}}
           - name: CLICKHOUSE_CLUSTER_NAME
             value: {{CLICKHOUSE_CLUSTER_NAME}}
           - name: DBT_STATE

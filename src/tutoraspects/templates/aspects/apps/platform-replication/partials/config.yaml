@@ -1,0 +1,32 @@
+# mysql_ch_replicator configuration for the platform replication proof of concept.
+# https://github.com/bakwc/mysql_ch_replicator
+mysql:
+  host: "{{ MYSQL_HOST }}"
+  port: {{ MYSQL_PORT }}
+  user: "{{ ASPECTS_MYSQL_REPLICATION_USERNAME }}"
+  password: "{{ ASPECTS_MYSQL_REPLICATION_PASSWORD }}"
+
+clickhouse:
+  host: "{{ CLICKHOUSE_HOST }}"
+  port: {{ CLICKHOUSE_INTERNAL_HTTP_PORT }}
+  user: "{{ ASPECTS_CLICKHOUSE_REPLICATION_USER }}"
+  password: "{{ ASPECTS_CLICKHOUSE_REPLICATION_PASSWORD }}"
+
+# State and the local copy of the binary log; kept in a volume so a restart
+# resumes where it stopped.
+binlog_replicator:
+  data_dir: "/app/data"
+  records_per_file: 100000
+
+databases: "{{ OPENEDX_MYSQL_DATABASE }}"
+tables: ["student_courseenrollment", "auth_user"]
+target_databases:
+  {{ OPENEDX_MYSQL_DATABASE }}: "{{ ASPECTS_PLATFORM_DATABASE }}"
+
+# Deletes are not replicated: analytics keep every version of a row. It also
+# makes the replicator write straight into the existing database (where the
+# Aspects migrations created the copies) instead of a temporary one that it
+# swaps in after the initial copy.
+ignore_deletes: true
+mysql_timezone: "UTC"
+log_level: "info"

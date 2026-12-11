@@ -127,6 +127,26 @@ aspects-consumer:
     {% if RUN_REDIS %}- redis{% endif %}
 {% endif %}
 
+{%- if ASPECTS_ENABLE_PLATFORM_REPLICATION %}
+platform-replication:
+  image: {{ DOCKER_IMAGE_PLATFORM_REPLICATION }}
+  # The replicator configuration is passed in an environment variable and
+  # written to a file at startup, so no file is rendered to the Tutor
+  # environment when replication is off. "$" is doubled so docker compose
+  # does not expand it in a password or other value.
+  environment:
+    TZ: UTC
+    PLATFORM_REPLICATION_CONFIG: |
+      {% filter indent(6)|replace("$", "$$") %}{% include "aspects/apps/platform-replication/partials/config.yaml" %}{% endfilter %}
+  entrypoint: ["sh", "-c", "printf '%s\\n' \"$$PLATFORM_REPLICATION_CONFIG\" > /tmp/config.yaml && exec /app/main.py --config /tmp/config.yaml run_all"]
+  volumes:
+    - ../../data/platform-replication:/app/data
+  restart: unless-stopped
+  {% if RUN_MYSQL or RUN_CLICKHOUSE %}depends_on:
+    {% if RUN_MYSQL %}- mysql{% endif %}
+    {% if RUN_CLICKHOUSE %}- clickhouse{% endif %}{% endif %}
+{% endif %}
+
 {% if RUN_ASPECTS_DOCS %}
 aspects-docs:
   user: root
@@ -135,6 +155,7 @@ aspects-docs:
     VENV_DIR: /opt/venv
     ASPECTS_EVENT_SINK_DATABASE: {{ASPECTS_EVENT_SINK_DATABASE}}
     ASPECTS_XAPI_DATABASE: {{ASPECTS_XAPI_DATABASE}}
+    ASPECTS_PLATFORM_DATABASE: {{ASPECTS_PLATFORM_DATABASE}}
     CLICKHOUSE_CLUSTER_NAME: {{CLICKHOUSE_CLUSTER_NAME}}
     DBT_STATE: {{ DBT_STATE_DIR }}
     ASPECTS_DATA_TTL_EXPRESSION: "{{ ASPECTS_DATA_TTL_EXPRESSION }}"
