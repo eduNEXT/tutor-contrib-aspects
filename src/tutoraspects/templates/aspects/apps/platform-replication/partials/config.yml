@@ -20,7 +20,12 @@ database.allowPublicKeyRetrieval: "true"
 database.ssl.mode: "disabled"
 database.connectionTimeZone: "UTC"
 database.include.list: "{{ OPENEDX_MYSQL_DATABASE }}"
-table.include.list: "{{ OPENEDX_MYSQL_DATABASE }}.student_courseenrollment,{{ OPENEDX_MYSQL_DATABASE }}.auth_user"
+# auth_user first: a snapshot reads the tables in this order, so most users
+# reach their copy while the enrollment copy is still empty, and the view that
+# rewrites a user's enrollments (course_enrollment_user_mv) has little to join.
+# It does not order the writes: one batch can hold rows of both tables and
+# write the enrollments first; the views handle either order.
+table.include.list: "{{ OPENEDX_MYSQL_DATABASE }}.auth_user,{{ OPENEDX_MYSQL_DATABASE }}.student_courseenrollment"
 # Applies to every captured table: all enrollment columns, only id and
 # username from auth_user, so no password hashes or other personal data are
 # copied.
